@@ -13,11 +13,11 @@
 // ────────────────────────────────────────────
 const W = 1280, H = 720;
 const GRAVITY = 1800;
-const GROUND_Y = 635;
-const STAGE_LEFT = 80, STAGE_RIGHT = W - 80;
+const GROUND_Y = 620;
+const STAGE_LEFT = 110, STAGE_RIGHT = W - 110;
 const ROUND_TIME = 99;
 const ROUNDS_TO_WIN = 2;
-const FW = 100, FH = 132; // dimensiones de frame de luchador
+const FW = 320, FH = 300; // dimensiones de frame del sprite sheet real
 
 // ────────────────────────────────────────────
 //  SECCIÓN 2 — DATOS DE PERSONAJES
@@ -28,12 +28,11 @@ const CHARACTERS = [
     name: 'Don Hugo',
     title: 'El Patriarca del Fuego',
     portrait: 'assets/portraits/don_hugo.png',
+    spriteSheet: 'assets/fighters/don_hugo_sheet.png',
+    spriteReady: true,
+    frameCount: 12,
     weapon: 'blowtorch',
     weaponName: 'Soplete Gastronómico',
-    colors: { skin: 0xD4A574, hair: 0x888888, shirt: 0x3366AA, pants: 0x2a2a3a, shoes: 0x553322 },
-    hairStyle: 'short_gray',
-    build: 'medium',
-    hasApron: true,
     stats: { speed: 3, power: 5, defense: 4 },
     specialName: 'Llama Culinaria',
     quote: '¡En mi cocina mando yo!'
@@ -43,12 +42,11 @@ const CHARACTERS = [
     name: 'Sebastián "Kenny"',
     title: 'El Rockero de la Cocina',
     portrait: 'assets/portraits/kenny.png',
+    spriteSheet: 'assets/fighters/kenny_sheet.png',
+    spriteReady: true,
+    frameCount: 8,
     weapon: 'guitar',
     weaponName: 'Guitarra Eléctrica',
-    colors: { skin: 0xC8956C, hair: 0x5C3317, shirt: 0xCC3333, pants: 0x334488, shoes: 0xAA2222 },
-    hairStyle: 'long_brown',
-    build: 'slim',
-    hasApron: true,
     stats: { speed: 5, power: 3, defense: 3 },
     specialName: 'Riff Gourmet',
     quote: '¡Póngale rock and roll a esa cazuela!'
@@ -58,12 +56,11 @@ const CHARACTERS = [
     name: 'Cynthia',
     title: 'La Estratega del Sabor',
     portrait: 'assets/portraits/cynthia.png',
+    spriteSheet: 'assets/fighters/cynthia_sheet.png',
+    spriteReady: true,
+    frameCount: 8,
     weapon: 'rolling_pin',
     weaponName: 'Uslero Pesado',
-    colors: { skin: 0xBB8855, hair: 0x1a1a1a, shirt: 0x333333, pants: 0x222222, shoes: 0x444444 },
-    hairStyle: 'bun_glasses',
-    build: 'heavy',
-    hasApron: true,
     stats: { speed: 2, power: 5, defense: 5 },
     specialName: 'Amasado Implacable',
     quote: '¡Aquí no se improvisa, se ejecuta!'
@@ -73,12 +70,9 @@ const CHARACTERS = [
     name: 'Stana',
     title: 'La Ninja de los Cortes',
     portrait: 'assets/portraits/stana.png',
+    spriteReady: false,
     weapon: 'knife',
     weaponName: 'Cuchillo Santoku',
-    colors: { skin: 0xC8A882, hair: 0x0a0a0a, shirt: 0x991122, pants: 0x1a1a1a, shoes: 0x333333 },
-    hairStyle: 'long_black',
-    build: 'slim',
-    hasApron: true,
     stats: { speed: 5, power: 4, defense: 2 },
     specialName: 'Juliana Relámpago',
     quote: '¡Corte preciso, sabor letal!'
@@ -88,12 +82,11 @@ const CHARACTERS = [
     name: 'Nattida',
     title: 'El Volcán de Especias',
     portrait: 'assets/portraits/nattida.png',
+    spriteSheet: 'assets/fighters/nattida_sheet.png',
+    spriteReady: true,
+    frameCount: 8,
     weapon: 'frying_pan',
     weaponName: 'Wok en Llamas',
-    colors: { skin: 0xBB8855, hair: 0x1a1a1a, shirt: 0x224488, pants: 0x2a2a3a, shoes: 0x444444 },
-    hairStyle: 'short_glasses',
-    build: 'heavy',
-    hasApron: true,
     stats: { speed: 3, power: 5, defense: 4 },
     specialName: 'Flambeado Extremo',
     quote: '¡Que arda la pasión por el sabor!'
@@ -103,12 +96,9 @@ const CHARACTERS = [
     name: 'Nicolás',
     title: 'El Asador Sonriente',
     portrait: 'assets/portraits/nicolas.png',
+    spriteReady: false,
     weapon: 'spatula',
     weaponName: 'Espátula Parrillera',
-    colors: { skin: 0xC8956C, hair: 0x2a1a0a, shirt: 0x223366, pants: 0x333344, shoes: 0x443322 },
-    hairStyle: 'short_dark',
-    build: 'heavy',
-    hasApron: true,
     stats: { speed: 3, power: 4, defense: 5 },
     specialName: 'Vuelta y Vuelta',
     quote: '¡A punto y con mucho cariño!'
@@ -118,12 +108,9 @@ const CHARACTERS = [
     name: 'Fran',
     title: 'La Voz Crítica',
     portrait: 'assets/portraits/fran.png',
+    spriteReady: false,
     weapon: 'microphone',
     weaponName: 'Micrófono React',
-    colors: { skin: 0xC8A882, hair: 0x0a0a0a, shirt: 0xEEEEEE, pants: 0x556688, shoes: 0x222222 },
-    hairStyle: 'long_glasses',
-    build: 'slim',
-    hasApron: false,
     stats: { speed: 4, power: 3, defense: 3 },
     specialName: 'Crítica Feroz',
     quote: '¡Esto no se lo come ni el jurado!'
@@ -133,12 +120,9 @@ const CHARACTERS = [
     name: 'Yuhui',
     title: 'El Cucharón Feliz',
     portrait: 'assets/portraits/yuhui.png',
+    spriteReady: false,
     weapon: 'ladle',
     weaponName: 'Cucharón de Acero',
-    colors: { skin: 0xE8C8A0, hair: 0x0a0a0a, shirt: 0x222222, pants: 0x1a1a2a, shoes: 0x333333 },
-    hairStyle: 'short_black',
-    build: 'slim',
-    hasApron: false,
     stats: { speed: 5, power: 3, defense: 4 },
     specialName: 'Torbellino Dulce',
     quote: '¡Cocinar con corazón siempre gana!'
@@ -254,430 +238,50 @@ const ATTACK_DATA = {
 };
 
 // ────────────────────────────────────────────
-//  SECCIÓN 6 — GENERADOR DINÁMICO DE SPRITES
+//  SECCIÓN 6 — ANIMACIONES DE SPRITE SHEETS REALES
 // ────────────────────────────────────────────
-function hexToRGB(hex) {
-  return { r: (hex >> 16) & 0xff, g: (hex >> 8) & 0xff, b: hex & 0xff };
-}
-function rgbStr(hex) {
-  const c = hexToRGB(hex);
-  return `rgb(${c.r},${c.g},${c.b})`;
-}
-function darken(hex, amt) {
-  const c = hexToRGB(hex);
-  return `rgb(${Math.max(0, c.r - amt)},${Math.max(0, c.g - amt)},${Math.max(0, c.b - amt)})`;
-}
-
-function drawRoundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawFighterHair(ctx, cx, cy, style, color) {
-  ctx.fillStyle = rgbStr(color);
-  switch (style) {
-    case 'short_gray':
-    case 'short_dark':
-    case 'short_black':
-      ctx.beginPath();
-      ctx.arc(cx, cy - 2, 19, Math.PI, 0, false);
-      ctx.fill();
-      ctx.fillRect(cx - 19, cy - 6, 38, 11);
-      break;
-    case 'long_brown':
-      // Rocker con gorro beanie rojo y pelo largo
-      ctx.fillStyle = '#BB2222';
-      ctx.beginPath();
-      ctx.arc(cx, cy - 6, 20, Math.PI, 0, false);
-      ctx.fill();
-      ctx.fillRect(cx - 20, cy - 8, 40, 10);
-      ctx.fillStyle = rgbStr(color);
-      ctx.fillRect(cx - 22, cy - 2, 8, 34);
-      ctx.fillRect(cx + 14, cy - 2, 8, 34);
-      break;
-    case 'bun_glasses':
-      ctx.beginPath();
-      ctx.arc(cx, cy - 2, 19, Math.PI, 0, false);
-      ctx.fill();
-      ctx.fillRect(cx - 19, cy - 6, 38, 9);
-      ctx.beginPath();
-      ctx.arc(cx, cy - 23, 9, 0, Math.PI * 2);
-      ctx.fill();
-      // Lentes
-      ctx.strokeStyle = '#222';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(cx - 11, cy - 4, 9, 8);
-      ctx.strokeRect(cx + 2, cy - 4, 9, 8);
-      ctx.beginPath();
-      ctx.moveTo(cx - 2, cy);
-      ctx.lineTo(cx + 2, cy);
-      ctx.stroke();
-      break;
-    case 'long_black':
-      ctx.beginPath();
-      ctx.arc(cx, cy - 2, 20, Math.PI, 0, false);
-      ctx.fill();
-      ctx.fillRect(cx - 20, cy - 6, 40, 9);
-      ctx.fillRect(cx - 21, cy - 2, 8, 38);
-      ctx.fillRect(cx + 13, cy - 2, 8, 38);
-      break;
-    case 'short_glasses':
-      ctx.beginPath();
-      ctx.arc(cx, cy - 2, 19, Math.PI, 0, false);
-      ctx.fill();
-      ctx.fillRect(cx - 19, cy - 6, 38, 9);
-      // Lentes
-      ctx.strokeStyle = '#222';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(cx - 11, cy - 4, 9, 8);
-      ctx.strokeRect(cx + 2, cy - 4, 9, 8);
-      ctx.beginPath();
-      ctx.moveTo(cx - 2, cy);
-      ctx.lineTo(cx + 2, cy);
-      ctx.stroke();
-      break;
-    case 'long_glasses':
-      ctx.beginPath();
-      ctx.arc(cx, cy - 2, 20, Math.PI, 0, false);
-      ctx.fill();
-      ctx.fillRect(cx - 20, cy - 6, 40, 9);
-      ctx.fillRect(cx - 21, cy - 2, 8, 40);
-      ctx.fillRect(cx + 13, cy - 2, 8, 40);
-      // Lentes grandes
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(cx - 12, cy - 5, 10, 9);
-      ctx.strokeRect(cx + 2, cy - 5, 10, 9);
-      ctx.beginPath();
-      ctx.moveTo(cx - 2, cy - 1);
-      ctx.lineTo(cx + 2, cy - 1);
-      ctx.stroke();
-      break;
-  }
-}
-
-function drawFighterWeapon(ctx, x, y, type) {
-  ctx.save();
-  switch (type) {
-    case 'blowtorch':
-      ctx.fillStyle = '#555';
-      ctx.fillRect(x - 4, y - 5, 18, 9);
-      ctx.fillStyle = '#AAA';
-      ctx.fillRect(x + 14, y - 4, 9, 7);
-      // Llamas
-      ctx.fillStyle = '#FF5500';
-      ctx.beginPath();
-      ctx.moveTo(x + 23, y);
-      ctx.lineTo(x + 36, y - 6);
-      ctx.lineTo(x + 36, y + 6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#FFCC00';
-      ctx.beginPath();
-      ctx.moveTo(x + 23, y);
-      ctx.lineTo(x + 30, y - 3);
-      ctx.lineTo(x + 30, y + 3);
-      ctx.closePath();
-      ctx.fill();
-      break;
-    case 'guitar':
-      ctx.fillStyle = '#8B4513';
-      ctx.fillRect(x - 2, y - 3, 26, 5);
-      ctx.fillStyle = '#CD853F';
-      ctx.beginPath();
-      ctx.ellipse(x + 28, y, 12, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#111';
-      ctx.beginPath();
-      ctx.arc(x + 28, y, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    case 'rolling_pin':
-      ctx.fillStyle = '#D2B48C';
-      ctx.fillRect(x - 4, y - 4, 32, 8);
-      ctx.fillStyle = '#8B7355';
-      ctx.fillRect(x - 7, y - 5, 5, 10);
-      ctx.fillRect(x + 28, y - 5, 5, 10);
-      break;
-    case 'knife':
-      ctx.fillStyle = '#E0E0E0';
-      ctx.beginPath();
-      ctx.moveTo(x, y - 2);
-      ctx.lineTo(x + 28, y - 4);
-      ctx.lineTo(x + 28, y + 4);
-      ctx.lineTo(x, y + 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#4a3520';
-      ctx.fillRect(x - 9, y - 3, 10, 6);
-      break;
-    case 'frying_pan':
-      ctx.fillStyle = '#555';
-      ctx.fillRect(x - 3, y - 3, 20, 5);
-      ctx.fillStyle = '#2a2a2a';
-      ctx.beginPath();
-      ctx.ellipse(x + 24, y, 14, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Fuego en el wok
-      ctx.fillStyle = '#FF6600';
-      ctx.beginPath();
-      ctx.arc(x + 24, y - 2, 7, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    case 'spatula':
-      ctx.fillStyle = '#666';
-      ctx.fillRect(x - 3, y - 2, 22, 5);
-      ctx.fillStyle = '#BBB';
-      ctx.fillRect(x + 19, y - 6, 14, 12);
-      break;
-    case 'microphone':
-      ctx.fillStyle = '#444';
-      ctx.fillRect(x - 2, y - 2, 18, 5);
-      ctx.fillStyle = '#888';
-      ctx.beginPath();
-      ctx.arc(x + 20, y, 7, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    case 'ladle':
-      ctx.fillStyle = '#888';
-      ctx.fillRect(x - 3, y - 2, 24, 5);
-      ctx.fillStyle = '#BBB';
-      ctx.beginPath();
-      ctx.arc(x + 26, y + 3, 8, 0, Math.PI);
-      ctx.fill();
-      break;
-  }
-  ctx.restore();
-}
-
-// Poses de animación para frames
-const POSES = {
-  idle1:    { hY:0,   bY:0,  faX:18,  faY:0,  baX:-18, baY:0,  flX:9,  flY:0,  blX:-9,  blY:0,  wpn:0, mouth:0 },
-  idle2:    { hY:-2,  bY:-1, faX:16,  faY:-2, baX:-16, baY:-2, flX:9,  flY:0,  blX:-9,  blY:0,  wpn:0, mouth:0 },
-  walk1:    { hY:0,   bY:-1, faX:22,  faY:-5, baX:-14, baY:5,  flX:15, flY:-2, blX:-5,  blY:2,  wpn:0, mouth:0 },
-  walk2:    { hY:0,   bY:0,  faX:18,  faY:0,  baX:-18, baY:0,  flX:9,  flY:0,  blX:-9,  blY:0,  wpn:0, mouth:0 },
-  walk3:    { hY:0,   bY:-1, faX:14,  faY:5,  baX:-22, baY:-5, flX:-5, flY:2,  blX:15,  blY:-2, wpn:0, mouth:0 },
-  walk4:    { hY:0,   bY:0,  faX:18,  faY:0,  baX:-18, baY:0,  flX:9,  flY:0,  blX:-9,  blY:0,  wpn:0, mouth:0 },
-  jump:     { hY:-6,  bY:-3, faX:14,  faY:-14,baX:-14, baY:-14,flX:6,  flY:8,  blX:-6,  blY:8,  wpn:0, mouth:0 },
-  fall:     { hY:-2,  bY:-1, faX:20,  faY:-6, baX:-20, baY:-6, flX:7,  flY:4,  blX:-7,  blY:4,  wpn:0, mouth:0 },
-  crouch:   { hY:14,  bY:16, faX:14,  faY:12, baX:-14, baY:12, flX:12, flY:12, blX:-4,  blY:12, wpn:0, mouth:0 },
-  punch1:   { hY:0,   bY:1,  faX:14,  faY:-2, baX:-16, baY:0,  flX:9,  flY:0,  blX:-9,  blY:0,  wpn:0, mouth:0 },
-  punch2:   { hY:2,   bY:3,  faX:42,  faY:-9, baX:-14, baY:3,  flX:13, flY:0,  blX:-11, blY:0,  wpn:0, mouth:1 },
-  punch3:   { hY:0,   bY:1,  faX:30,  faY:-4, baX:-15, baY:1,  flX:11, flY:0,  blX:-10, blY:0,  wpn:0, mouth:0 },
-  kick1:    { hY:0,   bY:1,  faX:16,  faY:0,  baX:-18, baY:0,  flX:11, flY:-2, blX:-11, blY:0,  wpn:0, mouth:0 },
-  kick2:    { hY:-2,  bY:3,  faX:14,  faY:3,  baX:-20, baY:-2, flX:40, flY:-18,blX:-13, blY:2,  wpn:0, mouth:1 },
-  kick3:    { hY:0,   bY:2,  faX:16,  faY:1,  baX:-18, baY:0,  flX:24, flY:-6, blX:-11, blY:0,  wpn:0, mouth:0 },
-  special1: { hY:-2,  bY:0,  faX:8,   faY:3,  baX:-14, baY:0,  flX:9,  flY:0,  blX:-9,  blY:0,  wpn:1, mouth:0 },
-  special2: { hY:0,   bY:5,  faX:48,  faY:-13,baX:-12, baY:5,  flX:15, flY:0,  blX:-15, blY:0,  wpn:1, mouth:1 },
-  special3: { hY:4,   bY:3,  faX:36,  faY:-7, baX:-14, baY:2,  flX:13, flY:0,  blX:-11, blY:0,  wpn:1, mouth:0 },
-  block:    { hY:2,   bY:2,  faX:4,   faY:-8, baX:-4,  baY:-8, flX:7,  flY:0,  blX:-7,  blY:0,  wpn:0, mouth:0 },
-  hurt1:    { hY:-4,  bY:3,  faX:-16, faY:-6, baX:16,  baY:-6, flX:-7, flY:3,  blX:11,  blY:3,  wpn:0, mouth:1 },
-  hurt2:    { hY:-6,  bY:5,  faX:-20, faY:-3, baX:20,  baY:-3, flX:-9, flY:5,  blX:15,  blY:5,  wpn:0, mouth:1 },
-  ko:       { hY:32,  bY:32, faX:-8,  faY:26, baX:8,   baY:26, flX:-4, flY:26, blX:4,   blY:26, wpn:0, mouth:1 },
-  victory1: { hY:-6,  bY:-2, faX:24,  faY:-24,baX:-24, baY:-24,flX:11, flY:0,  blX:-11, blY:0,  wpn:0, mouth:2 },
-  victory2: { hY:-8,  bY:-4, faX:26,  faY:-28,baX:-26, baY:-28,flX:11, flY:0,  blX:-11, blY:0,  wpn:1, mouth:2 }
-};
-
-const FRAME_ORDER = [
-  POSES.idle1, POSES.idle2,
-  POSES.walk1, POSES.walk2, POSES.walk3, POSES.walk4,
-  POSES.jump, POSES.fall,
-  POSES.crouch,
-  POSES.punch1, POSES.punch2, POSES.punch3,
-  POSES.kick1, POSES.kick2, POSES.kick3,
-  POSES.special1, POSES.special2, POSES.special3,
-  POSES.block,
-  POSES.hurt1, POSES.hurt2,
-  POSES.ko,
-  POSES.victory1, POSES.victory2
-];
-
-function drawFighterFrame(ctx, frameIdx, char, scene) {
-  const pose = FRAME_ORDER[frameIdx];
-  const cx = FW / 2;
-  const groundY = FH - 16;
-
-  const bodyTopY = groundY - 62 + pose.bY;
-  const headCY = groundY - 78 + pose.hY;
-  const isHeavy = char.build === 'heavy';
-  const bodyW = isHeavy ? 38 : 32;
-  const bodyH = isHeavy ? 30 : 26;
-
-  // Sombra proyectada
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.beginPath();
-  ctx.ellipse(cx, groundY + 4, 22, 6, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Pierna trasera
-  const blX = cx + pose.blX;
-  const blY = bodyTopY + bodyH - 2 + pose.blY;
-  ctx.fillStyle = darken(char.colors.pants, 30);
-  drawRoundRect(ctx, blX - 5, blY, 11, 23, 3);
-  ctx.fillStyle = darken(char.colors.shoes, 20);
-  drawRoundRect(ctx, blX - 6, blY + 21, 13, 7, 2);
-
-  // Brazo trasero
-  const baX = cx + pose.baX;
-  const baY = bodyTopY + 4 + pose.baY;
-  ctx.fillStyle = darken(char.colors.shirt, 30);
-  drawRoundRect(ctx, baX - 4, baY, 9, 19, 3);
-  ctx.fillStyle = darken(char.colors.skin, 20);
-  ctx.beginPath();
-  ctx.arc(baX, baY + 21, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Torso / Polera
-  ctx.fillStyle = rgbStr(char.colors.shirt);
-  drawRoundRect(ctx, cx - bodyW / 2, bodyTopY, bodyW, bodyH, 5);
-
-  // Delantal blanco de MasterChef
-  if (char.hasApron) {
-    ctx.fillStyle = '#FFFFFF';
-    const aw = bodyW - 8;
-    drawRoundRect(ctx, cx - aw / 2, bodyTopY + 4, aw, bodyH - 5, 3);
-    // Logo "M" de parodia
-    ctx.fillStyle = '#DD3322';
-    ctx.beginPath();
-    ctx.arc(cx, bodyTopY + bodyH / 2 + 1, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFF';
-    ctx.font = 'bold 7px Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('M', cx, bodyTopY + bodyH / 2 + 1);
-  }
-
-  // Cinturón
-  ctx.fillStyle = darken(char.colors.pants, 15);
-  ctx.fillRect(cx - bodyW / 2 + 2, bodyTopY + bodyH - 3, bodyW - 4, 4);
-
-  // Pierna delantera
-  const flX = cx + pose.flX;
-  const flY = bodyTopY + bodyH - 2 + pose.flY;
-  ctx.fillStyle = rgbStr(char.colors.pants);
-  drawRoundRect(ctx, flX - 6, flY, 13, 25, 3);
-  ctx.fillStyle = rgbStr(char.colors.shoes);
-  drawRoundRect(ctx, flX - 7, flY + 23, 15, 8, 2);
-
-  // Brazo delantero
-  const faX = cx + pose.faX;
-  const faY = bodyTopY + 4 + pose.faY;
-  ctx.fillStyle = rgbStr(char.colors.shirt);
-  drawRoundRect(ctx, faX - 5, faY, 11, 21, 3);
-  ctx.fillStyle = rgbStr(char.colors.skin);
-  ctx.beginPath();
-  ctx.arc(faX, faY + 23, 5.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Arma de cocina en ataque / especial
-  if (pose.wpn) {
-    drawFighterWeapon(ctx, faX + 6, faY + 22, char.weapon);
-  }
-
-  // Cuello
-  ctx.fillStyle = rgbStr(char.colors.skin);
-  ctx.fillRect(cx - 5, headCY + 15, 10, 8);
-
-  // Cabeza con el retrato auténtico pixel-art del personaje
-  const headSize = 40;
-  let drewPortrait = false;
-  if (scene && scene.textures && scene.textures.exists('portrait_' + char.id)) {
-    const portraitTex = scene.textures.get('portrait_' + char.id);
-    if (portraitTex && portraitTex.key !== '__MISSING') {
-      const portraitImg = portraitTex.getSourceImage();
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, headCY, headSize / 2, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(portraitImg, cx - headSize / 2, headCY - headSize / 2, headSize, headSize);
-      ctx.restore();
-
-      ctx.strokeStyle = darken(char.colors.skin, 65);
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(cx, headCY, headSize / 2, 0, Math.PI * 2);
-      ctx.stroke();
-      drewPortrait = true;
-    }
-  }
-
-  if (!drewPortrait) {
-    ctx.fillStyle = rgbStr(char.colors.skin);
-    ctx.beginPath();
-    ctx.arc(cx, headCY, 18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = darken(char.colors.skin, 55);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    drawFighterHair(ctx, cx, headCY, char.hairStyle, char.colors.hair);
-  }
-
-  // Efectos visuales de impacto en frames de ataque activo
-  if (frameIdx === 10 || frameIdx === 13 || frameIdx === 16) {
-    ctx.strokeStyle = '#FFD700';
-    ctx.lineWidth = 2.5;
-    const ex = faX + 14;
-    const ey = faY + (frameIdx === 13 ? 32 : 12);
-    for (let i = 0; i < 4; i++) {
-      const angle = (i * Math.PI / 2) + Math.PI / 4;
-      ctx.beginPath();
-      ctx.moveTo(ex + Math.cos(angle) * 6, ey + Math.sin(angle) * 6);
-      ctx.lineTo(ex + Math.cos(angle) * 15, ey + Math.sin(angle) * 15);
-      ctx.stroke();
-    }
-  }
-}
-
-function buildCharacterSpriteSheet(scene, char) {
-  const canvas = document.createElement('canvas');
-  canvas.width = FW * FRAME_ORDER.length;
-  canvas.height = FH;
-  const ctx = canvas.getContext('2d');
-
-  for (let i = 0; i < FRAME_ORDER.length; i++) {
-    ctx.save();
-    ctx.translate(i * FW, 0);
-    drawFighterFrame(ctx, i, char, scene);
-    ctx.restore();
-  }
-
+function createFighterAnimations(scene, char) {
+  if (!char.spriteReady) return;
   const key = 'fighter_' + char.id;
-  if (scene.textures.exists(key)) scene.textures.remove(key);
-  scene.textures.addSpriteSheet(key, canvas, { frameWidth: FW, frameHeight: FH });
+  if (!scene.textures.exists(key)) return;
 
-  // Crear animaciones de combate
-  const anims = [
-    { name: 'idle', s: 0, e: 1, rate: 3, loop: true },
-    { name: 'walk', s: 2, e: 5, rate: 10, loop: true },
-    { name: 'jump', s: 6, e: 6, rate: 1, loop: false },
-    { name: 'fall', s: 7, e: 7, rate: 1, loop: false },
-    { name: 'crouch', s: 8, e: 8, rate: 1, loop: false },
-    { name: 'punch', s: 9, e: 11, rate: 12, loop: false },
-    { name: 'kick', s: 12, e: 14, rate: 10, loop: false },
-    { name: 'special', s: 15, e: 17, rate: 8, loop: false },
-    { name: 'block', s: 18, e: 18, rate: 1, loop: false },
-    { name: 'hurt', s: 19, e: 20, rate: 8, loop: false },
-    { name: 'ko', s: 21, e: 21, rate: 1, loop: false },
-    { name: 'victory', s: 22, e: 23, rate: 3, loop: true }
-  ];
+  const hasFull12 = char.frameCount >= 12;
+  const animSpecs = hasFull12
+    ? [
+        { name: 'idle',    frames: [0],       rate: 3,  loop: true },
+        { name: 'walk',    frames: [1, 2],    rate: 7,  loop: true },
+        { name: 'jump',    frames: [3],       rate: 1,  loop: false },
+        { name: 'fall',    frames: [3],       rate: 1,  loop: false },
+        { name: 'crouch',  frames: [9],       rate: 1,  loop: false },
+        { name: 'punch',   frames: [8, 0],    rate: 10, loop: false },
+        { name: 'kick',    frames: [5, 0],    rate: 9,  loop: false },
+        { name: 'special', frames: [6, 4, 4], rate: 9,  loop: false },
+        { name: 'block',   frames: [6],       rate: 1,  loop: false },
+        { name: 'hurt',    frames: [10],      rate: 1,  loop: false },
+        { name: 'ko',      frames: [11],      rate: 1,  loop: false },
+        { name: 'victory', frames: [7],       rate: 1,  loop: false }
+      ]
+    : [
+        { name: 'idle',    frames: [0],       rate: 3,  loop: true },
+        { name: 'walk',    frames: [1, 2],    rate: 7,  loop: true },
+        { name: 'jump',    frames: [3],       rate: 1,  loop: false },
+        { name: 'fall',    frames: [3],       rate: 1,  loop: false },
+        { name: 'crouch',  frames: [6],       rate: 1,  loop: false },
+        { name: 'punch',   frames: [6, 4, 0], rate: 12, loop: false },
+        { name: 'kick',    frames: [5, 0],    rate: 9,  loop: false },
+        { name: 'special', frames: [6, 4, 4], rate: 8,  loop: false },
+        { name: 'block',   frames: [6],       rate: 1,  loop: false },
+        { name: 'hurt',    frames: [3],       rate: 1,  loop: false },
+        { name: 'ko',      frames: [3],       rate: 1,  loop: false },
+        { name: 'victory', frames: [7],       rate: 1,  loop: false }
+      ];
 
-  anims.forEach(a => {
+  animSpecs.forEach(a => {
     const aKey = char.id + '_' + a.name;
     if (scene.anims.exists(aKey)) scene.anims.remove(aKey);
     scene.anims.create({
       key: aKey,
-      frames: scene.anims.generateFrameNumbers(key, { start: a.s, end: a.e }),
+      frames: scene.anims.generateFrameNumbers(key, { frames: a.frames }),
       frameRate: a.rate,
       repeat: a.loop ? -1 : 0
     });
@@ -711,18 +315,23 @@ class Fighter {
     this.blockstun = 0;
     this.invulnerable = 0;
 
+    this.baseScale = 1.12;
+    this.baseOriginY = 0.953; // BASELINE_Y = 286 / 300
+
+    this.shadow = scene.add.ellipse(x, GROUND_Y, 128, 22, 0x000000, 0.42).setDepth(9);
+
     const texKey = 'fighter_' + charId;
-    this.sprite = scene.add.sprite(x, y, texKey);
-    this.sprite.setOrigin(0.5, 0.86);
+    this.sprite = scene.add.sprite(x, y, texKey, 0);
+    this.sprite.setOrigin(0.5, this.baseOriginY);
     this.sprite.play(charId + '_idle');
-    this.sprite.setScale(2.4);
+    this.sprite.setScale(this.baseScale);
     this.sprite.setDepth(10);
 
     if (this.facing < 0) this.sprite.setFlipX(true);
 
     const spd = this.charData.stats.speed;
-    this.walkSpeed = 220 + spd * 30;
-    this.jumpForce = -700 - spd * 15;
+    this.walkSpeed = 240 + spd * 30;
+    this.jumpForce = -720 - spd * 15;
 
     this.powerMod = 0.8 + this.charData.stats.power * 0.12;
     this.defenseMod = 1.0 - this.charData.stats.defense * 0.05;
@@ -730,8 +339,8 @@ class Fighter {
     this.alive = true;
     this.canAct = true;
 
-    this.nameTag = scene.add.text(x, y + 10, this.charData.name, {
-      fontSize: '13px', fontFamily: 'Arial', fontStyle: 'bold',
+    this.nameTag = scene.add.text(x, y + 6, this.charData.name, {
+      fontSize: '14px', fontFamily: 'Arial', fontStyle: 'bold',
       color: playerNum === 1 ? '#66BBFF' : '#FF6666',
       stroke: '#000', strokeThickness: 3
     }).setOrigin(0.5, 0).setDepth(11);
@@ -740,6 +349,23 @@ class Fighter {
   setState(newState) {
     if (this.state === newState) return;
     this.state = newState;
+
+    this.sprite.setAngle(0);
+    this.sprite.setOrigin(0.5, this.baseOriginY);
+    this.sprite.setScale(this.baseScale);
+
+    const hasFull12 = this.charData.frameCount >= 12;
+    if (!hasFull12) {
+      if (newState === 'crouch') {
+        this.sprite.setScale(this.baseScale, this.baseScale * 0.86);
+      } else if (newState === 'hurt') {
+        this.sprite.setAngle(-12 * this.facing);
+      } else if (newState === 'ko') {
+        this.sprite.setOrigin(0.5, 0.58);
+        this.sprite.setAngle(-90 * this.facing);
+      }
+    }
+
     const aKey = this.charData.id + '_' + newState;
     if (this.scene.anims.exists(aKey)) {
       this.sprite.play(aKey);
@@ -747,7 +373,14 @@ class Fighter {
   }
 
   update(dt, keys, opponent) {
-    if (!this.alive) return;
+    if (!this.alive) {
+      this.applyPhysics(dt);
+      const koYOffset = (this.charData.frameCount < 12 && this.state === 'ko') ? -42 : 0;
+      this.sprite.setPosition(this.x, this.y + koYOffset);
+      this.shadow.setPosition(this.x, GROUND_Y);
+      this.nameTag.setPosition(this.x, this.y + 6);
+      return;
+    }
 
     if (this.specialCooldown > 0) this.specialCooldown--;
     if (this.comboTimer > 0) this.comboTimer--;
@@ -796,7 +429,11 @@ class Fighter {
     this.applyPhysics(dt);
 
     this.sprite.setPosition(this.x, this.y);
-    this.nameTag.setPosition(this.x, this.y + 10);
+    const heightAboveGround = Math.max(0, GROUND_Y - this.y);
+    const shadowScale = Math.max(0.45, 1 - heightAboveGround / 320);
+    this.shadow.setPosition(this.x, GROUND_Y);
+    this.shadow.setScale(shadowScale, shadowScale);
+    this.nameTag.setPosition(this.x, this.y + 6);
   }
 
   handleInput(keys) {
@@ -810,6 +447,16 @@ class Fighter {
       this.vx = 0;
       return;
     } else if (this.state === 'block') {
+      this.setState('idle');
+    }
+
+    // Agacharse
+    const crouchDown = (keys.crouch && keys.crouch.isDown) || (keys.altCrouch && keys.altCrouch.isDown);
+    if (crouchDown && this.grounded) {
+      if (this.state !== 'crouch') this.setState('crouch');
+      this.vx = 0;
+      return;
+    } else if (this.state === 'crouch') {
       this.setState('idle');
     }
 
@@ -884,14 +531,14 @@ class Fighter {
       // Destello especial
       const fx = this.scene.add.graphics().setDepth(25);
       fx.fillStyle(0xFFCC00, 0.4);
-      fx.fillCircle(this.x, this.y - 70, 60);
+      fx.fillCircle(this.x, this.y - 120, 90);
       this.scene.tweens.add({
         targets: fx, alpha: 0, scaleX: 1.8, scaleY: 1.8, duration: 250,
         onComplete: () => fx.destroy()
       });
     }
 
-    this.vx = this.facing * 90;
+    this.vx = this.facing * 110;
   }
 
   getHitbox() {
@@ -903,10 +550,10 @@ class Fighter {
 
     if (elapsed < data.startup || elapsed >= data.startup + data.active) return null;
 
-    const hbX = this.x + this.facing * 40;
-    const hbY = this.state === 'kick' ? this.y - 50 : this.y - 92;
-    const hbW = data.range;
-    const hbH = 42;
+    const hbX = this.x + this.facing * 45;
+    const hbY = this.state === 'kick' ? this.y - 135 : this.state === 'special' ? this.y - 180 : this.y - 165;
+    const hbW = data.range + (this.state === 'special' ? 40 : 32);
+    const hbH = this.state === 'special' ? 85 : 65;
 
     return {
       x: this.facing > 0 ? hbX : hbX - hbW,
@@ -921,11 +568,12 @@ class Fighter {
   }
 
   getHurtbox() {
+    const h = this.state === 'crouch' ? 165 : 230;
     return {
-      x: this.x - 32,
-      y: this.y - 145,
-      w: 64,
-      h: 145
+      x: this.x - 55,
+      y: this.y - h,
+      w: 110,
+      h: h
     };
   }
 
@@ -1062,12 +710,17 @@ class Fighter {
     this.alive = true;
     this.canAct = true;
     this.sprite.clearTint();
+    this.sprite.setAngle(0);
+    this.sprite.setOrigin(0.5, this.baseOriginY);
+    this.sprite.setScale(this.baseScale);
     this.sprite.setPosition(this.x, this.y);
+    this.shadow.setPosition(this.x, GROUND_Y).setScale(1);
     this.setState('idle');
   }
 
   destroy() {
     if (this.sprite) this.sprite.destroy();
+    if (this.shadow) this.shadow.destroy();
     if (this.nameTag) this.nameTag.destroy();
   }
 }
@@ -1088,9 +741,15 @@ class BootScene extends Phaser.Scene {
       fontSize: '22px', fontFamily: 'Arial', fontStyle: 'bold', color: '#FFD700'
     }).setOrigin(0.5);
 
-    // Cargar retratos reales de los personajes
+    // Cargar retratos reales y sprite sheets ilustrados de los personajes
     CHARACTERS.forEach(c => {
       this.load.image('portrait_' + c.id, c.portrait);
+      if (c.spriteReady && c.spriteSheet) {
+        this.load.spritesheet('fighter_' + c.id, c.spriteSheet, {
+          frameWidth: FW,
+          frameHeight: FH
+        });
+      }
     });
 
     // Cargar retratos de los jueces
@@ -1105,9 +764,9 @@ class BootScene extends Phaser.Scene {
   }
 
   create() {
-    // Generar spritesheets procedurales de animación para los 8 luchadores
+    // Registrar animaciones a partir de los sprite sheets PNG cargados
     CHARACTERS.forEach(c => {
-      buildCharacterSpriteSheet(this, c);
+      createFighterAnimations(this, c);
     });
 
     this.scene.start('Title');
@@ -1179,7 +838,7 @@ class MainMenuScene extends Phaser.Scene {
   constructor() { super({ key: 'MainMenu' }); }
 
   create() {
-    this.add.image(W / 2, H / 2, 'stage_tv').setTint(0x555566);
+    this.add.image(W / 2, H / 2, 'stage_kitchen').setTint(0x555566);
 
     this.add.text(W / 2, 80, 'MASTER-CHILL', {
       fontSize: '54px', fontFamily: 'Impact, Arial Black',
@@ -1331,19 +990,20 @@ class CharSelectScene extends Phaser.Scene {
       color: '#FFD700', stroke: '#000', strokeThickness: 5
     }).setOrigin(0.5);
 
-    this.p1Choice = 0;
-    this.p2Choice = 1;
+    this.p1Choice = 0; // Don Hugo
+    this.p2Choice = 1; // Kenny
     this.p1Confirmed = false;
     this.p2Confirmed = false;
 
     // Cuadrícula de 8 personajes (2 filas x 4 columnas)
     this.cards = [];
     const cardW = 145, cardH = 160;
-    const gapX = 22, gapY = 18;
+    const gapX = 22, gapY = 22;
     const startX = W / 2 - (4 * cardW + 3 * gapX) / 2 + cardW / 2;
-    const startY = 125;
+    const startY = 178;
 
     for (let i = 0; i < CHARACTERS.length; i++) {
+      const charObj = CHARACTERS[i];
       const col = i % 4;
       const row = Math.floor(i / 4);
       const cx = startX + col * (cardW + gapX);
@@ -1359,33 +1019,39 @@ class CharSelectScene extends Phaser.Scene {
       card.add(bg);
 
       // Retrato real recortado
-      const portrait = this.add.image(0, -22, 'portrait_' + CHARACTERS[i].id);
+      const portrait = this.add.image(0, -22, 'portrait_' + charObj.id);
       portrait.setDisplaySize(92, 92);
+      if (!charObj.spriteReady) portrait.setAlpha(0.35);
       card.add(portrait);
 
       // Nombre
-      const nameTxt = this.add.text(0, 42, CHARACTERS[i].name, {
-        fontSize: '13px', fontFamily: 'Arial', fontStyle: 'bold', color: '#FFF'
+      const nameTxt = this.add.text(0, 42, charObj.name, {
+        fontSize: '13px', fontFamily: 'Arial', fontStyle: 'bold',
+        color: charObj.spriteReady ? '#FFF' : '#777'
       }).setOrigin(0.5);
       card.add(nameTxt);
 
-      // Título
-      const titleTxt = this.add.text(0, 58, CHARACTERS[i].title, {
-        fontSize: '9px', fontFamily: 'Arial', color: '#BBB'
+      // Título o estado de sprite pendiente
+      const subLabel = charObj.spriteReady ? charObj.title : '⏳ SPRITE PENDIENTE';
+      const titleTxt = this.add.text(0, 58, subLabel, {
+        fontSize: '9px', fontFamily: 'Arial',
+        color: charObj.spriteReady ? '#BBB' : '#FFAA44'
       }).setOrigin(0.5);
       card.add(titleTxt);
 
       card.setSize(cardW, cardH);
-      card.setInteractive({ useHandCursor: true });
-      const idx = i;
-      card.on('pointerdown', (pointer) => {
-        if (pointer.rightButtonDown() || pointer.button === 2) {
-          this.p2Choice = idx;
-        } else {
-          this.p1Choice = idx;
-        }
-        this.updateDisplay();
-      });
+      if (charObj.spriteReady) {
+        card.setInteractive({ useHandCursor: true });
+        const idx = i;
+        card.on('pointerdown', (pointer) => {
+          if (pointer.rightButtonDown() || pointer.button === 2) {
+            this.p2Choice = idx;
+          } else {
+            this.p1Choice = idx;
+          }
+          this.updateDisplay();
+        });
+      }
 
       this.cards.push({ container: card, bg, cx, cy });
     }
@@ -1402,12 +1068,12 @@ class CharSelectScene extends Phaser.Scene {
     }).setOrigin(0.5, 1).setDepth(20);
 
     // Paneles de información detallada
-    this.p1Info = this.add.text(180, H - 145, '', {
+    this.p1Info = this.add.text(180, H - 130, '', {
       fontSize: '15px', fontFamily: 'Arial', fontStyle: 'bold',
       color: '#66BBFF', stroke: '#000', strokeThickness: 3, lineSpacing: 4
     }).setOrigin(0.5, 0);
 
-    this.p2Info = this.add.text(W - 180, H - 145, '', {
+    this.p2Info = this.add.text(W - 180, H - 130, '', {
       fontSize: '15px', fontFamily: 'Arial', fontStyle: 'bold',
       color: '#FF7777', stroke: '#000', strokeThickness: 3, lineSpacing: 4
     }).setOrigin(0.5, 0);
@@ -1441,22 +1107,31 @@ class CharSelectScene extends Phaser.Scene {
     this.updateDisplay();
   }
 
+  nextReadyChoice(current, dir) {
+    let idx = current;
+    for (let step = 0; step < CHARACTERS.length; step++) {
+      idx = (idx + dir + CHARACTERS.length) % CHARACTERS.length;
+      if (CHARACTERS[idx].spriteReady) return idx;
+    }
+    return current;
+  }
+
   update() {
     if (Phaser.Input.Keyboard.JustDown(this.p1Left)) {
-      this.p1Choice = (this.p1Choice - 1 + CHARACTERS.length) % CHARACTERS.length;
+      this.p1Choice = this.nextReadyChoice(this.p1Choice, -1);
       this.updateDisplay();
     }
     if (Phaser.Input.Keyboard.JustDown(this.p1Right)) {
-      this.p1Choice = (this.p1Choice + 1) % CHARACTERS.length;
+      this.p1Choice = this.nextReadyChoice(this.p1Choice, 1);
       this.updateDisplay();
     }
 
     if (Phaser.Input.Keyboard.JustDown(this.p2Left)) {
-      this.p2Choice = (this.p2Choice - 1 + CHARACTERS.length) % CHARACTERS.length;
+      this.p2Choice = this.nextReadyChoice(this.p2Choice, -1);
       this.updateDisplay();
     }
     if (Phaser.Input.Keyboard.JustDown(this.p2Right)) {
-      this.p2Choice = (this.p2Choice + 1) % CHARACTERS.length;
+      this.p2Choice = this.nextReadyChoice(this.p2Choice, 1);
       this.updateDisplay();
     }
 
@@ -1912,8 +1587,8 @@ class FightScene extends Phaser.Scene {
 
   pushApart() {
     const dist = Math.abs(this.fighter1.x - this.fighter2.x);
-    if (dist < 50) {
-      const push = (50 - dist) / 2 + 1;
+    if (dist < 95) {
+      const push = (95 - dist) / 2 + 1;
       if (this.fighter1.x < this.fighter2.x) {
         this.fighter1.x -= push;
         this.fighter2.x += push;
@@ -2132,8 +1807,8 @@ class FightScene extends Phaser.Scene {
     this.cpuDecisionDelay = 0.12 + Math.random() * 0.14;
 
     const dist = Math.abs(cpu.x - p1.x);
-    const isClose = dist < 130;
-    const isVeryClose = dist < 72;
+    const isClose = dist < 175;
+    const isVeryClose = dist < 120;
     const hpRatio = cpu.health / cpu.maxHealth;
     const p1Attacking = (p1.state === 'punch' || p1.state === 'kick' || p1.state === 'special');
 
@@ -2158,7 +1833,7 @@ class FightScene extends Phaser.Scene {
     }
 
     // Acercarse al rival
-    if (dist > 90) {
+    if (dist > 125) {
       if (cpu.x > p1.x) {
         cpu.vx = -cpu.walkSpeed;
         if (cpu.grounded && cpu.state !== 'walk') cpu.setState('walk');
