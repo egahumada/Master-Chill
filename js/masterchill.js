@@ -1976,7 +1976,7 @@ class BootScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     // Cargar retratos reales y sprite sheets ilustrados de los personajes
-    const assetV = '?v=20261207i';
+    const assetV = '?v=20261207j';
     AudioManager.preloadAssistClips(assetV);
     CHARACTERS.forEach(c => {
       this.load.image('portrait_' + c.id, c.portrait + assetV);
@@ -3881,6 +3881,7 @@ class FightScene extends Phaser.Scene {
     }
 
     this.updateHUD(dt);
+    this.updateTouchControlVisuals();
   }
 
   canRequestAssist(ownerNum = 1) {
@@ -4830,28 +4831,70 @@ class FightScene extends Phaser.Scene {
   createTouchControls() {
     const pad = this.add.container(0, 0).setDepth(65).setVisible(this.touchControlsEnabled);
     this.touchPadContainer = pad;
+    this.touchPadItems = [];
 
-    const makePadBtn = (x, y, radius, label, color, opts) => {
-      const btn = this.add.container(x, y);
-      const circle = this.add.circle(0, 0, radius, color, 0.58)
-        .setStrokeStyle(2.5, 0xFFD700, 0.85)
+    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') ||
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches);
+    const showKeyHints = !isMobileUA;
+
+    const kbd = this.p1Keys;
+    const triggerVisualPress = (item) => {
+      item.flashUntil = Math.max(item.flashUntil, this.time.now + 140);
+      item.halo.setScale(1).setAlpha(0.85);
+      this.tweens.killTweensOf(item.halo);
+      this.tweens.add({
+        targets: item.halo,
+        scaleX: 1.46, scaleY: 1.46, alpha: 0, duration: 220, ease: 'Cubic.easeOut'
+      });
+      this.tweens.killTweensOf(item.btn);
+      item.btn.setScale(1.16);
+      this.tweens.add({
+        targets: item.btn,
+        scaleX: 0.94, scaleY: 0.94, duration: 95, ease: 'Quad.easeOut'
+      });
+    };
+
+    const makePadBtn = (x, y, radius, label, keyHint, color, opts) => {
+      const btn = this.add.container(x, y).setAlpha(0.44);
+      const halo = this.add.circle(0, 0, radius + 2, 0xFFD700, 0)
+        .setStrokeStyle(3, 0xFFD700, 0.95)
+        .setAlpha(0);
+      const circle = this.add.circle(0, 0, radius, color, 0.34)
+        .setStrokeStyle(2, 0xFFD700, 0.55)
         .setInteractive({ useHandCursor: true });
-      const txt = this.add.text(0, 0, label, {
-        fontSize: radius >= 30 ? '18px' : '15px',
+      const iconY = showKeyHints ? -6 : 0;
+      const txt = this.add.text(0, iconY, label, {
+        fontSize: radius >= 35 ? '23px' : '20px',
         fontFamily: 'Arial', fontStyle: 'bold',
-        color: '#FFFFFF', stroke: '#000000', strokeThickness: 3
+        color: '#FFFFFF', stroke: '#000000', strokeThickness: 3.5
       }).setOrigin(0.5);
-      btn.add([circle, txt]);
+
+      const children = [halo, circle, txt];
+      let keyLbl = null;
+      if (showKeyHints && keyHint) {
+        keyLbl = this.add.text(0, 14, keyHint, {
+          fontSize: '10.5px', fontFamily: 'Arial Black, Arial', fontStyle: 'bold',
+          color: '#FFE885', backgroundColor: 'rgba(10, 14, 28, 0.72)',
+          padding: { x: 4, y: 1 }, stroke: '#000000', strokeThickness: 2
+        }).setOrigin(0.5);
+        children.push(keyLbl);
+      }
+      btn.add(children);
       pad.add(btn);
+
+      const item = {
+        btn, circle, halo, keyLbl, color, opts,
+        flashUntil: 0, wasActive: false
+      };
+      this.touchPadItems.push(item);
 
       circle.on('pointerdown', () => {
         AudioManager.unlock();
-        circle.setFillStyle(0xFFD700, 0.82);
         if (opts.holdKey) this.touchState[opts.holdKey] = true;
         if (opts.edgeKey) this.touchState[opts.edgeKey] = true;
+        triggerVisualPress(item);
       });
       const release = () => {
-        circle.setFillStyle(color, 0.58);
         if (opts.holdKey) this.touchState[opts.holdKey] = false;
       };
       circle.on('pointerup', release);
@@ -4859,17 +4902,71 @@ class FightScene extends Phaser.Scene {
       circle.on('pointercancel', release);
     };
 
-    // Cruceta de movimiento táctil (esquina inferior izquierda sobre botones de audio)
-    makePadBtn(58, H - 112, 29, '◀', 0x162440, { holdKey: 'left' });
-    makePadBtn(162, H - 112, 29, '▶', 0x162440, { holdKey: 'right' });
-    makePadBtn(110, H - 156, 27, '▲', 0x1e355e, { edgeKey: 'jumpEdge' });
-    makePadBtn(110, H - 70, 25, '▼', 0x162440, { holdKey: 'crouch' });
+    // Cruceta de movimiento traslúcida y amplia (izquierda)
+    makePadBtn(54, H - 128, 34, '◀', 'A / ←', 0x162440, {
+      holdKey: 'left',
+      keyCheck: () => (kbd.left && kbd.left.isDown) || (kbd.altLeft && kbd.altLeft.isDown) || this.touchState.left
+    });
+    makePadBtn(178, H - 128, 34, '▶', 'D / →', 0x162440, {
+      holdKey: 'right',
+      keyCheck: () => (kbd.right && kbd.right.isDown) || (kbd.altRight && kbd.altRight.isDown) || this.touchState.right
+    });
+    makePadBtn(116, H - 184, 34, '▲', 'W / ↑', 0x1e355e, {
+      edgeKey: 'jumpEdge',
+      keyCheck: () => (kbd.jump && kbd.jump.isDown) || (kbd.altJump && kbd.altJump.isDown) || this.touchState.jumpEdge
+    });
+    makePadBtn(116, H - 72, 32, '▼', 'S / ↓', 0x162440, {
+      holdKey: 'crouch',
+      keyCheck: () => (kbd.crouch && kbd.crouch.isDown) || (kbd.altCrouch && kbd.altCrouch.isDown) || this.touchState.crouch
+    });
 
-    // Botones de combate táctil (esquina inferior derecha sobre [ESC] Menú)
-    makePadBtn(W - 186, H - 84, 30, '👊', 0x992200, { edgeKey: 'punchEdge' });
-    makePadBtn(W - 116, H - 122, 30, '🦶', 0xbb4400, { edgeKey: 'kickEdge' });
-    makePadBtn(W - 56, H - 78, 27, '🛡️', 0x224477, { holdKey: 'block' });
-    makePadBtn(W - 186, H - 152, 29, '⚡', 0x8822aa, { edgeKey: 'specialEdge' });
+    // Botones de combate traslúcidos y amplios (derecha)
+    makePadBtn(W - 196, H - 92, 36, '👊', 'F / J', 0x992200, {
+      edgeKey: 'punchEdge',
+      keyCheck: () => (kbd.punch && kbd.punch.isDown) || (kbd.altPunch && kbd.altPunch.isDown) || this.touchState.punchEdge
+    });
+    makePadBtn(W - 122, H - 142, 36, '🦶', 'G / K', 0xbb4400, {
+      edgeKey: 'kickEdge',
+      keyCheck: () => (kbd.kick && kbd.kick.isDown) || (kbd.altKick && kbd.altKick.isDown) || this.touchState.kickEdge
+    });
+    makePadBtn(W - 54, H - 86, 33, '🛡️', 'H / L', 0x224477, {
+      holdKey: 'block',
+      keyCheck: () => (kbd.block && kbd.block.isDown) || (kbd.altBlock && kbd.altBlock.isDown) || this.touchState.block
+    });
+    makePadBtn(W - 196, H - 176, 36, '⚡', 'R / U', 0x8822aa, {
+      edgeKey: 'specialEdge',
+      keyCheck: () => (kbd.special && kbd.special.isDown) || (kbd.altSpecial && kbd.altSpecial.isDown) || this.touchState.specialEdge
+    });
+
+    this._triggerTouchVisualPress = triggerVisualPress;
+  }
+
+  updateTouchControlVisuals() {
+    if (!this.touchControlsEnabled || !this.touchPadItems) return;
+    const now = this.time.now;
+    for (const item of this.touchPadItems) {
+      const physicalDown = !!(item.opts.keyCheck && item.opts.keyCheck());
+      if (physicalDown && !item.wasActive && this._triggerTouchVisualPress) {
+        this._triggerTouchVisualPress(item);
+      }
+      item.wasActive = physicalDown;
+
+      const active = physicalDown || (now < item.flashUntil);
+      if (active) {
+        item.btn.setAlpha(0.95);
+        item.circle.setFillStyle(0xFFD700, 0.65);
+        item.circle.setStrokeStyle(3, 0xFFFFFF, 0.98);
+        if (item.keyLbl) item.keyLbl.setColor('#FFFFFF').setBackgroundColor('rgba(180, 45, 0, 0.9)');
+      } else {
+        item.btn.setAlpha(0.44);
+        item.circle.setFillStyle(item.color, 0.34);
+        item.circle.setStrokeStyle(2, 0xFFD700, 0.55);
+        if (item.keyLbl) item.keyLbl.setColor('#FFE885').setBackgroundColor('rgba(10, 14, 28, 0.72)');
+        if (item.btn.scaleX !== 1 && !this.tweens.isTweening(item.btn)) {
+          this.tweens.add({ targets: item.btn, scaleX: 1, scaleY: 1, duration: 90, ease: 'Back.easeOut' });
+        }
+      }
+    }
   }
 
   cleanupScene() {
