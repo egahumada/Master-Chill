@@ -18,7 +18,8 @@ checks = [
     'p1GhostHealth',
     'combo',
     '1 JUGADOR vs CPU',
-    'JUDGE_LINES',
+    'CHEF_COMMENT_LINES',
+    'AudioManager',
 ]
 for c in checks:
     idx = code.find(c)
