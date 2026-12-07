@@ -1976,7 +1976,7 @@ class BootScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     // Cargar retratos reales y sprite sheets ilustrados de los personajes
-    const assetV = '?v=20261207j';
+    const assetV = '?v=20261207k';
     AudioManager.preloadAssistClips(assetV);
     CHARACTERS.forEach(c => {
       this.load.image('portrait_' + c.id, c.portrait + assetV);
@@ -3047,15 +3047,21 @@ class FightScene extends Phaser.Scene {
     const isTouchCapable = ('ontouchstart' in window) ||
       (navigator.maxTouchPoints > 0) ||
       (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    this.touchControlsEnabled = !!isTouchCapable;
-    this.createTouchControls();
+    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') ||
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches);
+    // Activo por defecto en móviles (táctil) y en PC como guía traslúcida reactiva al teclado (ocultable con 👆 GUÍA)
+    this.touchControlsEnabled = !!isTouchCapable || !isMobileUA;
+    this.createTouchControls(isMobileUA);
 
     const refreshHudAudio = () => {
       musHud.setText(AudioManager.musicEnabled ? '🎵 MÚS' : '🎵 OFF');
       musHud.setBackgroundColor(AudioManager.musicEnabled ? '#1b4a2e' : '#3a1a22');
       sfxHud.setText(AudioManager.sfxEnabled ? '🔊 SFX' : '🔇 OFF');
       sfxHud.setBackgroundColor(AudioManager.sfxEnabled ? '#1b4a2e' : '#3a1a22');
-      touchHud.setText(this.touchControlsEnabled ? '👆 TÁCTIL: ON' : '👆 TÁCTIL');
+      const padLabel = isMobileUA
+        ? (this.touchControlsEnabled ? '👆 TÁCTIL: ON' : '👆 TÁCTIL')
+        : (this.touchControlsEnabled ? '⌨️ GUÍA: ON' : '⌨️ GUÍA: OFF');
+      touchHud.setText(padLabel);
       touchHud.setBackgroundColor(this.touchControlsEnabled ? '#1b4a6e' : '#171928');
       if (this.touchPadContainer) this.touchPadContainer.setVisible(this.touchControlsEnabled);
     };
@@ -4828,41 +4834,44 @@ class FightScene extends Phaser.Scene {
     return c;
   }
 
-  createTouchControls() {
+  createTouchControls(isMobileUA) {
     const pad = this.add.container(0, 0).setDepth(65).setVisible(this.touchControlsEnabled);
     this.touchPadContainer = pad;
     this.touchPadItems = [];
 
-    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') ||
-      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches);
     const showKeyHints = !isMobileUA;
+    const restAlpha = showKeyHints ? 0.34 : 0.42;
+    this._padRestAlpha = restAlpha;
 
     const kbd = this.p1Keys;
-    const triggerVisualPress = (item) => {
-      item.flashUntil = Math.max(item.flashUntil, this.time.now + 140);
-      item.halo.setScale(1).setAlpha(0.85);
+    const triggerVisualPress = (item, pressedKeyName) => {
+      item.flashUntil = Math.max(item.flashUntil, this.time.now + 240);
+      if (pressedKeyName && item.keyLbl) {
+        item.activeKeyText = pressedKeyName;
+      }
       this.tweens.killTweensOf(item.halo);
+      item.halo.setScale(1).setAlpha(0.95);
       this.tweens.add({
         targets: item.halo,
-        scaleX: 1.46, scaleY: 1.46, alpha: 0, duration: 220, ease: 'Cubic.easeOut'
+        scaleX: 1.75, scaleY: 1.75, alpha: 0, duration: 280, ease: 'Cubic.easeOut'
       });
       this.tweens.killTweensOf(item.btn);
-      item.btn.setScale(1.16);
+      item.btn.setScale(1.24);
       this.tweens.add({
         targets: item.btn,
-        scaleX: 0.94, scaleY: 0.94, duration: 95, ease: 'Quad.easeOut'
+        scaleX: 1.06, scaleY: 1.06, duration: 120, ease: 'Back.easeOut'
       });
     };
 
     const makePadBtn = (x, y, radius, label, keyHint, color, opts) => {
-      const btn = this.add.container(x, y).setAlpha(0.44);
-      const halo = this.add.circle(0, 0, radius + 2, 0xFFD700, 0)
-        .setStrokeStyle(3, 0xFFD700, 0.95)
+      const btn = this.add.container(x, y).setAlpha(restAlpha);
+      const halo = this.add.circle(0, 0, radius + 3, 0xFFD700, 0)
+        .setStrokeStyle(4, 0xFFD700, 1)
         .setAlpha(0);
-      const circle = this.add.circle(0, 0, radius, color, 0.34)
-        .setStrokeStyle(2, 0xFFD700, 0.55)
+      const circle = this.add.circle(0, 0, radius, color, 0.28)
+        .setStrokeStyle(2, 0xFFD700, 0.48)
         .setInteractive({ useHandCursor: true });
-      const iconY = showKeyHints ? -6 : 0;
+      const iconY = showKeyHints ? -7 : 0;
       const txt = this.add.text(0, iconY, label, {
         fontSize: radius >= 35 ? '23px' : '20px',
         fontFamily: 'Arial', fontStyle: 'bold',
@@ -4872,7 +4881,7 @@ class FightScene extends Phaser.Scene {
       const children = [halo, circle, txt];
       let keyLbl = null;
       if (showKeyHints && keyHint) {
-        keyLbl = this.add.text(0, 14, keyHint, {
+        keyLbl = this.add.text(0, 15, keyHint, {
           fontSize: '10.5px', fontFamily: 'Arial Black, Arial', fontStyle: 'bold',
           color: '#FFE885', backgroundColor: 'rgba(10, 14, 28, 0.72)',
           padding: { x: 4, y: 1 }, stroke: '#000000', strokeThickness: 2
@@ -4883,8 +4892,8 @@ class FightScene extends Phaser.Scene {
       pad.add(btn);
 
       const item = {
-        btn, circle, halo, keyLbl, color, opts,
-        flashUntil: 0, wasActive: false
+        btn, circle, halo, keyLbl, baseKeyHint: keyHint, activeKeyText: null,
+        color, opts, flashUntil: 0, wasActive: false
       };
       this.touchPadItems.push(item);
 
@@ -4892,7 +4901,7 @@ class FightScene extends Phaser.Scene {
         AudioManager.unlock();
         if (opts.holdKey) this.touchState[opts.holdKey] = true;
         if (opts.edgeKey) this.touchState[opts.edgeKey] = true;
-        triggerVisualPress(item);
+        triggerVisualPress(item, null);
       });
       const release = () => {
         if (opts.holdKey) this.touchState[opts.holdKey] = false;
@@ -4905,71 +4914,103 @@ class FightScene extends Phaser.Scene {
     // Cruceta de movimiento traslúcida y amplia (izquierda)
     makePadBtn(54, H - 128, 34, '◀', 'A / ←', 0x162440, {
       holdKey: 'left',
+      codes: { KeyA: 'A', ArrowLeft: '←' },
       keyCheck: () => (kbd.left && kbd.left.isDown) || (kbd.altLeft && kbd.altLeft.isDown) || this.touchState.left
     });
     makePadBtn(178, H - 128, 34, '▶', 'D / →', 0x162440, {
       holdKey: 'right',
+      codes: { KeyD: 'D', ArrowRight: '→' },
       keyCheck: () => (kbd.right && kbd.right.isDown) || (kbd.altRight && kbd.altRight.isDown) || this.touchState.right
     });
     makePadBtn(116, H - 184, 34, '▲', 'W / ↑', 0x1e355e, {
       edgeKey: 'jumpEdge',
+      codes: { KeyW: 'W', ArrowUp: '↑' },
       keyCheck: () => (kbd.jump && kbd.jump.isDown) || (kbd.altJump && kbd.altJump.isDown) || this.touchState.jumpEdge
     });
     makePadBtn(116, H - 72, 32, '▼', 'S / ↓', 0x162440, {
       holdKey: 'crouch',
+      codes: { KeyS: 'S', ArrowDown: '↓' },
       keyCheck: () => (kbd.crouch && kbd.crouch.isDown) || (kbd.altCrouch && kbd.altCrouch.isDown) || this.touchState.crouch
     });
 
     // Botones de combate traslúcidos y amplios (derecha)
     makePadBtn(W - 196, H - 92, 36, '👊', 'F / J', 0x992200, {
       edgeKey: 'punchEdge',
+      codes: { KeyF: 'F', KeyJ: 'J' },
       keyCheck: () => (kbd.punch && kbd.punch.isDown) || (kbd.altPunch && kbd.altPunch.isDown) || this.touchState.punchEdge
     });
     makePadBtn(W - 122, H - 142, 36, '🦶', 'G / K', 0xbb4400, {
       edgeKey: 'kickEdge',
+      codes: { KeyG: 'G', KeyK: 'K' },
       keyCheck: () => (kbd.kick && kbd.kick.isDown) || (kbd.altKick && kbd.altKick.isDown) || this.touchState.kickEdge
     });
     makePadBtn(W - 54, H - 86, 33, '🛡️', 'H / L', 0x224477, {
       holdKey: 'block',
+      codes: { KeyH: 'H', KeyL: 'L' },
       keyCheck: () => (kbd.block && kbd.block.isDown) || (kbd.altBlock && kbd.altBlock.isDown) || this.touchState.block
     });
     makePadBtn(W - 196, H - 176, 36, '⚡', 'R / U', 0x8822aa, {
       edgeKey: 'specialEdge',
+      codes: { KeyR: 'R', KeyU: 'U' },
       keyCheck: () => (kbd.special && kbd.special.isDown) || (kbd.altSpecial && kbd.altSpecial.isDown) || this.touchState.specialEdge
     });
 
     this._triggerTouchVisualPress = triggerVisualPress;
+
+    // Captura directa de teclado (keydown) en window para que toques rápidos también animen al instante en PC
+    this._padKeyHandler = (ev) => {
+      if (!this.scene || !this.scene.isActive() || !this.touchControlsEnabled || !this.touchPadItems) return;
+      const code = ev.code;
+      for (const item of this.touchPadItems) {
+        if (item.opts.codes && item.opts.codes[code]) {
+          triggerVisualPress(item, item.opts.codes[code]);
+        }
+      }
+    };
+    window.addEventListener('keydown', this._padKeyHandler);
   }
 
   updateTouchControlVisuals() {
     if (!this.touchControlsEnabled || !this.touchPadItems) return;
     const now = this.time.now;
+    const restAlpha = this._padRestAlpha || 0.36;
     for (const item of this.touchPadItems) {
       const physicalDown = !!(item.opts.keyCheck && item.opts.keyCheck());
       if (physicalDown && !item.wasActive && this._triggerTouchVisualPress) {
-        this._triggerTouchVisualPress(item);
+        this._triggerTouchVisualPress(item, null);
       }
       item.wasActive = physicalDown;
 
       const active = physicalDown || (now < item.flashUntil);
       if (active) {
-        item.btn.setAlpha(0.95);
-        item.circle.setFillStyle(0xFFD700, 0.65);
-        item.circle.setStrokeStyle(3, 0xFFFFFF, 0.98);
-        if (item.keyLbl) item.keyLbl.setColor('#FFFFFF').setBackgroundColor('rgba(180, 45, 0, 0.9)');
+        item.btn.setAlpha(0.96);
+        item.circle.setFillStyle(0xFFD700, 0.78);
+        item.circle.setStrokeStyle(3.5, 0xFFFFFF, 1);
+        if (item.keyLbl) {
+          if (item.activeKeyText) item.keyLbl.setText(item.activeKeyText);
+          item.keyLbl.setColor('#FFFFFF').setBackgroundColor('rgba(200, 40, 0, 0.95)');
+        }
       } else {
-        item.btn.setAlpha(0.44);
-        item.circle.setFillStyle(item.color, 0.34);
-        item.circle.setStrokeStyle(2, 0xFFD700, 0.55);
-        if (item.keyLbl) item.keyLbl.setColor('#FFE885').setBackgroundColor('rgba(10, 14, 28, 0.72)');
+        item.activeKeyText = null;
+        item.btn.setAlpha(restAlpha);
+        item.circle.setFillStyle(item.color, 0.28);
+        item.circle.setStrokeStyle(2, 0xFFD700, 0.48);
+        if (item.keyLbl) {
+          item.keyLbl.setText(item.baseKeyHint || '');
+          item.keyLbl.setColor('#FFE885').setBackgroundColor('rgba(10, 14, 28, 0.72)');
+        }
         if (item.btn.scaleX !== 1 && !this.tweens.isTweening(item.btn)) {
-          this.tweens.add({ targets: item.btn, scaleX: 1, scaleY: 1, duration: 90, ease: 'Back.easeOut' });
+          this.tweens.add({ targets: item.btn, scaleX: 1, scaleY: 1, duration: 110, ease: 'Back.easeOut' });
         }
       }
     }
   }
 
   cleanupScene() {
+    if (this._padKeyHandler) {
+      window.removeEventListener('keydown', this._padKeyHandler);
+      this._padKeyHandler = null;
+    }
     this.clearIntroSequence();
     this.endJudgeAssist(true);
     AudioManager.stopChefAssistClip();
