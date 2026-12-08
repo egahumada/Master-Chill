@@ -613,7 +613,19 @@ const AudioManager = {
     this.loadPrefs();
     const unlockOnce = () => this.unlock();
     window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('touchend', unlockOnce, { passive: true });
+    window.addEventListener('click', unlockOnce, { passive: true });
     window.addEventListener('keydown', unlockOnce, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.stopMusic(true);
+        if (this.ctx && this.ctx.state === 'running') {
+          try { this.ctx.suspend(); } catch (_) {}
+        }
+      } else if (this.unlocked) {
+        this.unlock();
+      }
+    });
   },
 
   loadPrefs() {
@@ -642,7 +654,7 @@ const AudioManager = {
 
   ensureContext() {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') {
+      if (this.ctx.state !== 'running') {
         try { this.ctx.resume(); } catch (_) {}
       }
       return this.ctx;
@@ -669,15 +681,15 @@ const AudioManager = {
   unlock() {
     this.unlocked = true;
     const ctx = this.ensureContext();
-    if (ctx && ctx.state === 'suspended') {
+    if (ctx && ctx.state !== 'running') {
       try {
         ctx.resume().then(() => {
-          if (this.desiredTrack && !this.currentTrack && this.musicEnabled) {
+          if (this.desiredTrack && !this.currentTrack && this.musicEnabled && !document.hidden) {
             this.startMusicTrack(this.desiredTrack);
           }
         }).catch(() => {});
       } catch (_) {}
-    } else if (this.desiredTrack && !this.currentTrack && this.musicEnabled) {
+    } else if (this.desiredTrack && !this.currentTrack && this.musicEnabled && !document.hidden) {
       this.startMusicTrack(this.desiredTrack);
     }
   },
@@ -876,7 +888,7 @@ const AudioManager = {
     this.record('music_start', trackName);
 
     const ctx = this.ensureContext();
-    if (!ctx || ctx.state === 'suspended') {
+    if (!ctx || ctx.state !== 'running') {
       // Se iniciará automáticamente en cuanto el navegador desbloquee audio
       this.currentTrack = null;
       return;
@@ -2969,9 +2981,13 @@ class FightScene extends Phaser.Scene {
     const touchState = {
       left: false, right: false, crouch: false, block: false,
       jumpEdge: false, punchEdge: false, kickEdge: false, specialEdge: false,
-      consume(k) { const v = !!this[k]; this[k] = false; return v; }
+      consume(k) { const v = !!this[k]; this[k] = false; return v; },
+      resetAll() { this.left = this.right = this.crouch = this.block = false; }
     };
     this.touchState = touchState;
+    this._resetTouchOnInterrupt = () => touchState.resetAll();
+    window.addEventListener('blur', this._resetTouchOnInterrupt);
+    document.addEventListener('visibilitychange', this._resetTouchOnInterrupt);
 
     // Mapeo unificado 1P (WASD + FGHR, Flechas + JKLU, y Controles Táctiles)
     this.p1Keys = {
@@ -5011,6 +5027,11 @@ class FightScene extends Phaser.Scene {
       window.removeEventListener('keydown', this._padKeyHandler);
       this._padKeyHandler = null;
     }
+    if (this._resetTouchOnInterrupt) {
+      window.removeEventListener('blur', this._resetTouchOnInterrupt);
+      document.removeEventListener('visibilitychange', this._resetTouchOnInterrupt);
+      this._resetTouchOnInterrupt = null;
+    }
     this.clearIntroSequence();
     this.endJudgeAssist(true);
     AudioManager.stopChefAssistClip();
@@ -5300,12 +5321,23 @@ window.addEventListener('load', () => {
   window.masterChillAudio = AudioManager;
   window.masterChillSoundFX = AudioManager;
   const syncScale = () => {
+    if (typeof window.__syncMasterChillViewport === 'function') {
+      window.__syncMasterChillViewport();
+    }
     if (window.masterChillGame && window.masterChillGame.scale) {
       window.masterChillGame.scale.refresh();
     }
   };
-  window.addEventListener('resize', syncScale);
-  window.addEventListener('orientationchange', () => setTimeout(syncScale, 150));
+  syncScale();
+  window.addEventListener('resize', syncScale, { passive: true });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(syncScale, 60);
+    setTimeout(syncScale, 220);
+    setTimeout(syncScale, 480);
+  }, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncScale, { passive: true });
+  }
 });
 
 })();
