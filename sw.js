@@ -1,4 +1,4 @@
-const CACHE_NAME = 'master-chill-pwa-v1';
+const CACHE_NAME = 'master-chill-pwa-v2';
 
 const CORE_ASSETS = [
   './',
@@ -7,7 +7,8 @@ const CORE_ASSETS = [
   './favicon.ico',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './js/masterchill.js?v=20261207k'
+  './js/analytics.js?v=20261208a',
+  './js/masterchill.js?v=20261208a'
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,6 +35,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
+  if (url.hostname === 'gc.zgo.at' || url.hostname.endsWith('.goatcounter.com')) return;
 
   event.respondWith(
     fetch(event.request)

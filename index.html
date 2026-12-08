@@ -180,8 +180,17 @@
             });
         })();
     </script>
+    <script>
+        // Analítica GoatCounter (privada, sin cookies ni datos personales).
+        // Para activar: crea tu cuenta en https://www.goatcounter.com/signup
+        // y escribe el código de tu sitio en goatcounterCode (ej. 'master-chill').
+        window.MASTER_CHILL_ANALYTICS_CONFIG = {
+            goatcounterCode: ''
+        };
+    </script>
+    <script src="js/analytics.js?v=20261208a"></script>
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-    <script src="js/masterchill.js?v=20261207k"></script>
+    <script src="js/masterchill.js?v=20261208a"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {

@@ -3019,6 +3019,7 @@ class FightScene extends Phaser.Scene {
     this.timerActive = false;
     this.roundOver = false;
     this.matchOver = false;
+    this.matchStartTracked = false;
     this.hitRegistered = {};
 
     // Banner 1P vs CPU y acceso al menú (pill compacta debajo del timer sin tapar el letrero del set)
@@ -3759,6 +3760,12 @@ class FightScene extends Phaser.Scene {
       if (this.hostObj) this.exitHostPresenter();
       this.introActive = false;
       this.timerActive = true;
+      if (!this.matchStartTracked && this.currentRound === 1) {
+        this.matchStartTracked = true;
+        if (window.MasterChillAnalytics && typeof window.MasterChillAnalytics.trackMatchStart === 'function') {
+          window.MasterChillAnalytics.trackMatchStart();
+        }
+      }
       if (this.timerEvent) this.timerEvent.remove();
       this.timerEvent = this.time.addEvent({
         delay: 1000, callback: this.tickTimer, callbackScope: this, loop: true
